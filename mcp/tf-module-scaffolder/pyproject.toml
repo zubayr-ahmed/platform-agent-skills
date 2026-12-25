@@ -1,0 +1,23 @@
+[project]
+name = "tf-module-scaffolder"
+version = "0.1.0"
+description = "MCP server that scaffolds a new GitHub repo consuming a pinned Terraform module (first target: tf-bigquery-module)."
+requires-python = ">=3.10"
+dependencies = ["mcp>=1.2.0,<2"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+tf-module-scaffolder = "tfscaffold.server:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

@@ -6,6 +6,7 @@ This is a catalog of portable Markdown-based AI agent skills, not a conventional
 
 - `skills/skill-creator/` contains skill authoring instructions, a 10-point QA rubric, evaluation data, and `scripts/validate-skill.sh`.
 - `skills/terraform-module-creator/` contains Terraform module authoring instructions, detailed references, evaluation data, and a reusable skeleton under `assets/skeleton/`.
+- `skills/terraform-module-consumer/` is the agent workflow for the `mcp/tf-module-scaffolder/` MCP server (Python, stdio), which scaffolds GitHub repos consuming a pinned core Terraform module. Test it with `cd mcp/tf-module-scaffolder && .venv/bin/pytest -q` (create the venv with `pip install -e ".[dev]"`).
 - `skills/changelog/` contains a single `SKILL.md` for generating release notes and changelog entries.
 - `spec/agent-skills-spec.md` and `template/SKILL.md` hold the spec reference and the new-skill template.
 - `install.sh` discovers directories under `skills/` containing `SKILL.md` and copies `SKILL.md`, `references/`, `scripts/`, and `assets/` to an agent-specific skills directory.
