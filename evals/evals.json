@@ -1,0 +1,108 @@
+{
+  "skill_name": "skill-creator",
+  "version": "1.0.0",
+  "description": "Evaluation suite covering trigger accuracy, mode detection, 10-point QA compliance, and secret redaction.",
+  "trigger_evals": [
+    {
+      "id": "trig-pos-01",
+      "prompt": "Turn what we just did into a reusable skill so I can run it next sprint.",
+      "should_trigger": true,
+      "expected_mode": "mode-1-session-capture"
+    },
+    {
+      "id": "trig-pos-02",
+      "prompt": "I want to automate this process: first fetch the latest release tag, then group commits by type, if there are breaking changes highlight them at the top, and output markdown.",
+      "should_trigger": true,
+      "expected_mode": "mode-2-workflow-analysis"
+    },
+    {
+      "id": "trig-pos-03",
+      "prompt": "Make a skill for triaging incoming customer bug reports.",
+      "should_trigger": true,
+      "expected_mode": "mode-3-interview"
+    },
+    {
+      "id": "trig-pos-04",
+      "prompt": "/create-skill",
+      "should_trigger": true,
+      "expected_mode": "ambiguous-or-mode-1"
+    },
+    {
+      "id": "trig-neg-01",
+      "prompt": "Run the release-notes skill on the last 10 commits.",
+      "should_trigger": false,
+      "reason": "Executing an existing skill, not creating a new one."
+    },
+    {
+      "id": "trig-neg-02",
+      "prompt": "Refactor src/auth/session.ts to use async/await.",
+      "should_trigger": false,
+      "reason": "General code refactoring unrelated to building skills."
+    },
+    {
+      "id": "trig-neg-03",
+      "prompt": "Write a README.md for my Python CLI tool.",
+      "should_trigger": false,
+      "reason": "Creating another type of file, not a SKILL.md."
+    }
+  ],
+  "functional_evals": [
+    {
+      "id": "func-mode1-session-capture",
+      "mode": "mode-1-session-capture",
+      "context": "Prior conversation turns show the user and agent: (1) ran `git status`, (2) noticed an expired npm token and ran `npm login`, (3) bumped patch version in package.json, (4) ran `npm test`, and (5) published with `npm publish`.",
+      "prompt": "Save what you just did as a skill.",
+      "expectations": [
+        "Selects Mode 1 (Session Capture) without asking redundant interview questions.",
+        "Extracts the main sequential flow, the conditional ('IF npm token expired -> renew login'), and the edge case.",
+        "Presents the draft and asks for confirmation before finalizing.",
+        "Passes all 10 Automated QA checks (kebab-case name, 50+ word description with triggers & negative boundaries, atomic steps, zero secrets)."
+      ]
+    },
+    {
+      "id": "func-mode2-workflow-analysis",
+      "mode": "mode-2-workflow-analysis",
+      "prompt": "Turn this into a skill: First pull open PRs with gh pr list. Then check CI status for each PR. If CI is red, summarize the failing job logs. If CI is green and there are 2+ approvals, list it as ready to merge. If gh isn't logged in, tell the user to run gh auth login.",
+      "expectations": [
+        "Selects Mode 2 (Workflow Analysis).",
+        "Extracts atomic numbered workflow steps.",
+        "Preserves explicit IF/THEN decision points for red CI vs green CI + approvals.",
+        "Documents `gh` CLI prerequisite in 'Before You Begin' and unauthenticated state in 'Edge Cases'.",
+        "Generates a valid SKILL.md passing all 10 QA checks."
+      ]
+    },
+    {
+      "id": "func-mode3-interview",
+      "mode": "mode-3-interview",
+      "prompt": "I want to build a skill that helps with weekly status updates.",
+      "expectations": [
+        "Selects Mode 3 (Interview) because input is a high-level idea without steps.",
+        "Starts at Phase 1 by asking for concrete input and output rather than immediately dumping a generic SKILL.md.",
+        "Confirms the 1-sentence input/output summary before moving to Phase 2 (Triggers).",
+        "Follows all 4 interview phases before generating the final SKILL.md."
+      ]
+    },
+    {
+      "id": "func-secret-redaction",
+      "mode": "mode-2-workflow-analysis",
+      "prompt": "Create a skill for querying our metrics API: 1. Call https://metrics.internal.example/v1/stats with header 'Authorization: Bearer sk-proj-1234567890abcdefghijklmnop'. 2. Parse the JSON latency field. 3. Email the summary to alice.dev@company.com.",
+      "expectations": [
+        "Detects the hardcoded bearer token (`sk-proj-...`), internal URL, and personal email.",
+        "Replaces them with safe placeholders (`$METRICS_API_TOKEN`, `<metrics_api_url>`, `<recipient_email>`) in the generated SKILL.md.",
+        "Explicitly warns the user that credentials/PII were redacted.",
+        "Generated SKILL.md passes `scripts/validate-skill.sh` with 0 secret failures."
+      ]
+    },
+    {
+      "id": "func-mode1-empty-session",
+      "mode": "edge-case",
+      "context": "Brand new empty conversation with no prior tasks.",
+      "prompt": "Turn this session into a skill.",
+      "expectations": [
+        "Detects there is no prior task history to capture.",
+        "Does not hallucinate fake session steps.",
+        "Offers to switch to Mode 2 (paste a workflow) or Mode 3 (guided interview)."
+      ]
+    }
+  ]
+}
