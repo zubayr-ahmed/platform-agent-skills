@@ -23,6 +23,7 @@ All skills in this repository conform to **[agentskills.io/specification](https:
 | [`changelog`](./skills/changelog/SKILL.md) | Ready | Generates user-focused release notes from commits and updates changelog entries. |
 | [`skill-creator`](./skills/skill-creator/SKILL.md) | Ready | Creates complete, reusable `SKILL.md` files from completed sessions, existing workflows, or guided interviews with 10-point automated QA and secret scanning. |
 | [`terraform-module-creator`](./skills/terraform-module-creator/SKILL.md) | Ready | Scaffolds combined GCP Terraform module repositories (`modules/<submodule>/`, `examples/`, `tests/`, CI workflows) with per-variable & `validations.tf` checks and group/SA-only `iam.tf` role translation. |
+| [`terraform-module-consumer`](./skills/terraform-module-consumer/SKILL.md) | Ready | Drives the `tf-module-scaffolder` MCP server to create a GitHub repo that consumes a pinned core Terraform module (e.g. tf-bigquery-module). |
 
 ---
 

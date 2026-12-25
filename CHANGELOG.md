@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.2.0
+
+- Added the `terraform-module-consumer` skill, which guides an agent through creating a new GitHub repository that references a pinned core Terraform module.
+- Added the `tf-module-scaffolder` MCP server (`mcp/tf-module-scaffolder/`) that reads a module's inputs at a given tag, validates a request, previews the generated files, and creates a `tf-<team>-<module>-<env>` repo. The first supported module is `tf-bigquery-module`.
+- Generated repositories include Terraform configuration pinned to a module tag, a GCS backend, a README, and a CI workflow that runs format, validate, and plan (never apply).
+- Access settings accept only Google Groups and Service Accounts.
+
 ## v1.1.1
 
 - Release notes now include descriptions from pull requests merged since the previous release.
