@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v1.3.0
 
 - Run authenticated Terraform plans only after changes reach `main`; pull requests validate without cloud credentials.
 - Reject remote module refs that are not published tags.
