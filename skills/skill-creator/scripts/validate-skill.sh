@@ -59,6 +59,7 @@ else:
     fm_text = fm_match.group(1)
 
 # Extract name
+parent_dir_name = os.path.basename(skill_dir)
 name_match = re.search(r"^name:\s*(.+)$", fm_text, re.MULTILINE)
 if not name_match:
     fail("Frontmatter missing required 'name' field.")
@@ -69,6 +70,28 @@ else:
         ok(f"Check 1 — Name '{skill_name}' is valid kebab-case (<= 64 chars).")
     else:
         fail(f"Check 1 — Name '{skill_name}' must be kebab-case (a-z, 0-9, hyphens, <= 64 chars).")
+    if parent_dir_name == skill_name:
+        ok(f"Spec Check — Name '{skill_name}' matches parent directory name.")
+    else:
+        fail(f"Spec Check — Name '{skill_name}' does not match parent directory '{parent_dir_name}' (agentskills.io/specification).")
+
+# Check recognized top-level frontmatter keys (agentskills.io/specification)
+allowed_fm_keys = {"name", "description", "license", "compatibility", "metadata", "allowed-tools"}
+for fm_line in fm_text.splitlines():
+    key_m = re.match(r"^([A-Za-z0-9_-]+):", fm_line)
+    if key_m:
+        k = key_m.group(1)
+        if k not in allowed_fm_keys:
+            warn(f"Spec Check — Unrecognized frontmatter field '{k}' (allowed: {', '.join(sorted(allowed_fm_keys))}).")
+
+# Check optional compatibility field length (<= 500 chars)
+compat_match = re.search(r"^compatibility:\s*(.+)$", fm_text, re.MULTILINE)
+if compat_match:
+    compat_val = compat_match.group(1).strip().strip('"').strip("'")
+    if len(compat_val) <= 500:
+        ok(f"Spec Check — 'compatibility' length is {len(compat_val)} (<= 500 chars).")
+    else:
+        fail(f"Spec Check — 'compatibility' length is {len(compat_val)} (exceeds 500-char spec limit).")
 
 # Extract description (supports single-line and folded/literal multiline YAML)
 desc = ""
@@ -100,6 +123,11 @@ else:
         ok(f"Check 2a — Description word count is {word_count} (>= 50).")
     else:
         fail(f"Check 2a — Description has only {word_count} words (minimum 50 required).")
+
+    if len(desc) <= 1024:
+        ok(f"Spec Check — Description length is {len(desc)} chars (<= 1024 spec limit).")
+    else:
+        fail(f"Spec Check — Description length is {len(desc)} chars (exceeds 1024-char agentskills.io spec limit).")
 
     if re.search(r"\b(do not use|don't use|not for|never use)\b", desc, re.IGNORECASE):
         ok("Check 2b — Description includes explicit negative boundaries.")

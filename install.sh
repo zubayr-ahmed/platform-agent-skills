@@ -4,6 +4,7 @@ set -euo pipefail
 # install.sh — Install one or all skills from this repository into an agent's skills directory.
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SKILLS_DIR="${SCRIPT_DIR}/skills"
 
 PLATFORM="agents"
 CUSTOM_TARGET=""
@@ -14,7 +15,7 @@ SELECTED_SKILLS=()
 
 discover_skills() {
   local dir
-  for dir in "${SCRIPT_DIR}"/*/; do
+  for dir in "${SKILLS_DIR}"/*/; do
     [[ -d "$dir" ]] || continue
     if [[ -f "${dir}SKILL.md" ]]; then
       basename "$dir"
@@ -27,7 +28,7 @@ usage() {
 Usage: ./install.sh [OPTIONS]
 
 Install (or uninstall) skills from this repository into your AI agent's skills directory.
-Any subdirectory containing a SKILL.md is automatically discovered.
+Any subdirectory under skills/ containing a SKILL.md is automatically discovered.
 
 Options:
   -s, --skill <name>      Install/uninstall a specific skill (repeatable).
@@ -110,7 +111,7 @@ done < <(discover_skills)
 
 if [[ "$LIST_ONLY" == true ]]; then
   if [[ ${#AVAILABLE_SKILLS[@]} -eq 0 ]]; then
-    echo "No skills found in ${SCRIPT_DIR}."
+    echo "No skills found in ${SKILLS_DIR}."
     exit 0
   fi
   echo "Available skills (${#AVAILABLE_SKILLS[@]}):"
@@ -154,7 +155,7 @@ BASE_DIR="$(resolve_base_dir)"
 ITEMS=("SKILL.md" "references" "scripts" "assets")
 
 for skill_name in "${SELECTED_SKILLS[@]}"; do
-  src_dir="${SCRIPT_DIR}/${skill_name}"
+  src_dir="${SKILLS_DIR}/${skill_name}"
   dest_dir="${BASE_DIR}/${skill_name}"
 
   if [[ "$UNINSTALL" == true ]]; then

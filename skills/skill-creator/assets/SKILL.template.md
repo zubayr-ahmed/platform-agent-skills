@@ -1,9 +1,13 @@
 ---
 name: <kebab-case-skill-name>
 description: >
-  <Third-person summary of what this skill does and when to activate it (50+ words).>
+  <Third-person summary of what this skill does and when to activate it (50+ words, max 1024 chars).>
   Triggers include: "<phrase 1>," "<phrase 2>," "<phrase 3>," "<phrase 4>," or "<phrase 5>."
   DO NOT use this for <negative boundary 1>, <negative boundary 2>, or <negative boundary 3>.
+license: MIT
+# compatibility: <Optional environment/CLI requirements, max 500 chars>
+metadata:
+  version: "1.0.0"
 ---
 
 # Skill: <kebab-case-skill-name>

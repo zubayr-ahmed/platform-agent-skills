@@ -2,6 +2,11 @@
 name: terraform-module-creator
 description: >
   Creates reusable, production-ready Google Cloud Terraform module repositories following the standard multi-submodule skeleton (modules/<submodule>/, examples/, tests/, .github/ workflows, and terraform-docs config). Trigger this when the user asks to create, scaffold, build, generate, or design a Terraform module or combined GCP service module—including phrases like "create a terraform module," "build a tf module for BigQuery," "scaffold a terraform module," "create submodules for dataset and table," "turn this HCL into a reusable module," or "generate terraform module files." DO NOT use this for running terraform apply or destroy, managing remote state, troubleshooting live GCP deployments, or non-Terraform IaC tools such as Pulumi, Ansible, or CloudFormation.
+license: MIT
+compatibility: Optional terraform CLI (>= 1.5.0) and terraform-docs for local validation and doc generation.
+metadata:
+  version: "1.0.0"
+  spec: "https://agentskills.io/specification"
 ---
 
 # Skill: terraform-module-creator

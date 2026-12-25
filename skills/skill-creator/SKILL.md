@@ -2,11 +2,15 @@
 name: skill-creator
 description: >
   Creates a complete, reusable SKILL.md based on any workflow, completed session, or new idea. Trigger this when the user asks to create, assemble, build, or save a "skill"—even if they don't explicitly use the word "skill." Triggers include: "create a skill," "turn this into a skill," "I want to automate this process," "save what you just did as a skill," "make a skill for...", "how do I create a skill for...", "/create-skill," "turn this session into a skill," or "I want to repeat this automatically." Also activate this at the end of long sessions when the user asks to capture what has been accomplished. DO NOT use this for executing existing skills, creating other types of files, refactoring code, or any tasks unrelated to building new skills.
+license: MIT
+metadata:
+  version: "1.0.0"
+  spec: "https://agentskills.io/specification"
 ---
 
 # Skill: skill-creator
 
-Creates a complete, production-ready `SKILL.md` from existing workflows, completed sessions, or new ideas. It guides structure extraction, runs a 10-point automated QA check, scans for exposed credentials or PII, and outputs the skill ready to be saved to your platform's skills directory (with optional version control backup).
+Creates a complete, production-ready `SKILL.md` compliant with the [Agent Skills Specification](https://agentskills.io/specification) from existing workflows, completed sessions, or new ideas. It guides structure extraction, runs a 10-point automated QA check, scans for exposed credentials or PII, and outputs the skill ready to be saved to your platform's skills directory (with optional version control backup).
 
 ---
 
