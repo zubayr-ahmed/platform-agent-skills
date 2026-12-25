@@ -54,6 +54,7 @@ Examples:
   ./install.sh                                          # Install all skills (default: agents)
   ./install.sh --skill skill-creator --platform claude  # Install one skill to Claude Code
   ./install.sh --skill skill-creator --skill terraform-module-creator
+  ./install.sh --skill changelog
   ./install.sh --target ./my-project/skills --all
   ./install.sh --skill terraform-module-creator --uninstall
 EOF

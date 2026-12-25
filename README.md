@@ -20,6 +20,7 @@ All skills in this repository conform to **[agentskills.io/specification](https:
 
 | Skill | Status | Description |
 | --- | --- | --- |
+| [`changelog`](./skills/changelog/SKILL.md) | Ready | Generates user-focused release notes from commits and updates changelog entries. |
 | [`skill-creator`](./skills/skill-creator/SKILL.md) | Ready | Creates complete, reusable `SKILL.md` files from completed sessions, existing workflows, or guided interviews with 10-point automated QA and secret scanning. |
 | [`terraform-module-creator`](./skills/terraform-module-creator/SKILL.md) | Ready | Scaffolds combined GCP Terraform module repositories (`modules/<submodule>/`, `examples/`, `tests/`, CI workflows) with per-variable & `validations.tf` checks and group/SA-only `iam.tf` role translation. |
 
@@ -39,6 +40,7 @@ All skills in this repository conform to **[agentskills.io/specification](https:
 # Install a specific skill
 ./install.sh --skill skill-creator
 ./install.sh --skill terraform-module-creator
+./install.sh --skill changelog
 
 # Target a specific agent platform
 ./install.sh --platform antigravity   # ~/.gemini/antigravity/skills/<skill>
@@ -86,6 +88,8 @@ All skills in this repository conform to **[agentskills.io/specification](https:
     │   ├── references/
     │   ├── scripts/validate-skill.sh
     │   └── evals/
+    ├── changelog/
+    │   └── SKILL.md
     └── terraform-module-creator/
         ├── SKILL.md
         ├── assets/
