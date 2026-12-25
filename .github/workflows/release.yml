@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: write
+  pull-requests: read
 
 jobs:
   release:
@@ -14,6 +15,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Read and validate release version
         id: version
@@ -27,10 +30,42 @@ jobs:
           fi
           echo "tag=$version" >> "$GITHUB_OUTPUT"
 
+      - name: Collect merged pull request descriptions
+        id: pull_requests
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          previous_tag="$(git describe --tags --abbrev=0 "${GITHUB_SHA}^" 2>/dev/null || true)"
+          if [[ -n "$previous_tag" ]]; then
+            commit_range="${previous_tag}..${GITHUB_SHA}"
+          else
+            commit_range="$GITHUB_SHA"
+          fi
+
+          commit_list="$(git log --format=%H "$commit_range" | jq -R . | jq -s .)"
+          merged_prs="$(gh pr list --repo "$GH_REPO" --state merged --base main --limit 1000 --json number,title,body,mergeCommit)"
+          notes_file="${RUNNER_TEMP}/pull-request-descriptions.md"
+
+          jq -r --argjson commits "$commit_list" '
+            [.[] | select(.mergeCommit.oid as $oid | ($commits | index($oid)) != null)]
+            | sort_by(.number)[]
+            | "### PR #\(.number): \(.title)\n\n"
+              + (if (.body // "") == "" then "_No description provided._" else .body end)
+          ' <<< "$merged_prs" > "$notes_file"
+
+          echo "notes_file=$notes_file" >> "$GITHUB_OUTPUT"
+          echo "previous_tag=$previous_tag" >> "$GITHUB_OUTPUT"
+
       - name: Create GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ steps.version.outputs.tag }}
+          NOTES_FILE: ${{ steps.pull_requests.outputs.notes_file }}
+          PREVIOUS_TAG: ${{ steps.pull_requests.outputs.previous_tag }}
         shell: bash
         run: |
           set -euo pipefail
@@ -38,6 +73,13 @@ jobs:
             echo "Release $RELEASE_TAG already exists"
             exit 0
           fi
-          gh release create "$RELEASE_TAG" \
-            --title "Release $RELEASE_TAG" \
-            --generate-notes
+
+          release_args=(--title "Release $RELEASE_TAG" --generate-notes)
+          if [[ -n "$PREVIOUS_TAG" ]]; then
+            release_args+=(--notes-start-tag "$PREVIOUS_TAG")
+          fi
+          if [[ -s "$NOTES_FILE" ]]; then
+            release_args+=(--notes-file "$NOTES_FILE")
+          fi
+
+          gh release create "$RELEASE_TAG" "${release_args[@]}"
