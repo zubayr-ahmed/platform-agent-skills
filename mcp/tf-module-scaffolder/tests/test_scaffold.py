@@ -53,6 +53,29 @@ def test_valid(spec):
     assert validate_config(spec, good()) == []
 
 
+def test_remote_checkout_rejects_unpublished_ref(monkeypatch, tmp_path):
+    monkeypatch.delenv("TFSCAFFOLD_LOCAL_BIGQUERY")
+    monkeypatch.setattr(catalog, "CACHE_DIR", tmp_path)
+    monkeypatch.setattr(catalog, "list_tags", lambda module: ["v1.1.0"])
+
+    with pytest.raises(catalog.CatalogError, match="not a published tag"):
+        catalog._checkout("bigquery", "main")
+
+
+def test_remote_checkout_allows_published_tag(monkeypatch, tmp_path):
+    monkeypatch.delenv("TFSCAFFOLD_LOCAL_BIGQUERY")
+    monkeypatch.setattr(catalog, "CACHE_DIR", tmp_path)
+    monkeypatch.setattr(catalog, "list_tags", lambda module: ["v1.1.0"])
+
+    def clone_fixture(*args, cwd=None):
+        shutil.copytree(FIX, Path(args[-1]))
+        return ""
+
+    monkeypatch.setattr(catalog, "_git", clone_fixture)
+
+    assert catalog._checkout("bigquery", "v1.1.0").is_dir()
+
+
 @pytest.mark.parametrize(
     "mutate,fragment",
     [
@@ -74,6 +97,7 @@ def test_invalid(spec, mutate, fragment):
 
 def test_render(spec):
     files = render.render_repo(spec, good())
+    workflow = files[".github/workflows/terraform.yml"]
     assert render.repo_name("data", "dev", "bigquery") == "tf-data-bigquery-dev"
     assert 'ref=v1.1.0"' in files["main.tf"]
     assert 'bucket = "my-tfstate"' in files["backend.tf"]
@@ -81,6 +105,10 @@ def test_render(spec):
     assert "my-proj-123" in files["terraform.tfvars"]
     assert "GITHUB_TOKEN" not in "".join(files.values())
     assert {".github/workflows/terraform.yml", "README.md", ".gitignore"} <= set(files)
+    validate_workflow, plan_workflow = workflow.split("  plan:", 1)
+    assert "id-token: write" not in validate_workflow
+    assert "if: github.event_name == 'push'" in plan_workflow
+    assert "id-token: write" in plan_workflow
 
 
 @pytest.mark.skipif(shutil.which("terraform") is None, reason="terraform not installed")

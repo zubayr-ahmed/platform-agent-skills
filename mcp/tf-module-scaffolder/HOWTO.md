@@ -210,8 +210,9 @@ The reply contains `repo_url` (and `pull_request_url` when `open_pr` is true).
    terraform plan
    ```
 
-4. For CI `plan` on pull requests, add repository **variables** `GCP_WORKLOAD_IDENTITY_PROVIDER` and
-   `GCP_SERVICE_ACCOUNT` (Workload Identity Federation). Without them, only `fmt` and `validate` run.
+4. For CI `plan` after code is pushed to `main`, add repository **variables**
+   `GCP_WORKLOAD_IDENTITY_PROVIDER` and `GCP_SERVICE_ACCOUNT` (Workload Identity Federation).
+   Pull requests run `fmt` and `validate` without cloud credentials.
 5. Run `terraform apply` yourself when you are satisfied. The generated CI never applies.
 6. To upgrade the module, change `?ref=` in `main.tf` and review the plan.
 
@@ -232,8 +233,8 @@ To support another module, add it to `MODULES` in `src/tfscaffold/catalog.py` (a
 | --- | --- |
 | Server fails to start with `No module named 'mcp.server.fastmcp'` | `mcp` 2.x installed. Run `.venv/bin/pip install -e ".[dev]"` again (the project pins `mcp<2`) |
 | Client shows no tools | Wrong command path (must be absolute) or client not restarted |
-| `git clone ... failed` / unknown ref | Tag does not exist or no network. Use a tag from `list_modules` |
+| `git clone ... failed` / unpublished ref | The tag does not exist or there is no network. Use a published tag from `list_modules` |
 | `GITHUB_TOKEN is not set` | Add it to the `env` of the MCP server config, then restart the client |
 | `POST ... -> 403/404` on create | Token lacks permissions or owner is wrong (needs rights to create repos for that owner) |
 | `repository ... already exists` | The server never overwrites. Change `team`/`env` or delete the repo |
-| A stale spec after the module changed | Tags are immutable. For a changed branch/ref, delete `$TFSCAFFOLD_CACHE` |
+| A stale spec after a module tag was updated | Delete `$TFSCAFFOLD_CACHE`. Use release tags and avoid retargeting published tags because generated repositories reference the tag name. |

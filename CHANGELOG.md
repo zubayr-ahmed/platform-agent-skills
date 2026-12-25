@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Run authenticated Terraform plans only after changes reach `main`; pull requests validate without cloud credentials.
+- Reject remote module refs that are not published tags.
+
 ## v1.2.0
 
 - Added the `terraform-module-consumer` skill, which guides an agent through creating a new GitHub repository that references a pinned core Terraform module.

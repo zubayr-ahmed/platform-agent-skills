@@ -88,8 +88,10 @@ def _checkout(module: str, ref: str) -> Path:
     override = os.environ.get(f"TFSCAFFOLD_LOCAL_{module.upper()}")
     if override:
         return Path(override)
-    if not _REF_RE.match(ref) or ref.startswith("-"):
+    if not _REF_RE.fullmatch(ref) or ref.startswith("-"):
         raise CatalogError(f"invalid ref '{ref}'")
+    if ref not in list_tags(module):
+        raise CatalogError(f"ref '{ref}' is not a published tag for module '{module}'")
     dest = CACHE_DIR / module / ref.replace("/", "_")
     if not dest.exists():
         dest.parent.mkdir(parents=True, exist_ok=True)
