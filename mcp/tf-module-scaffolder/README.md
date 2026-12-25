@@ -5,14 +5,14 @@ MCP server (stdio, Python ≥ 3.10) that creates a new GitHub repository consumi
 
 ## Tools
 
-| Tool | Purpose |
-| --- | --- |
-| `list_modules` | Supported modules and their tags |
-| `get_module_spec` | Variables, types, required flags, validation messages, outputs (parsed from the module at the tag) |
-| `get_example` | Module `examples/` |
-| `validate_config_tool` | Validate a request (types, required inputs, group/SA-only IAM, cross-variable rules) |
-| `preview_repo` | Dry run: returns repo name and generated files |
-| `create_repo` | Creates `tf-<team>-<module>-<env>` and pushes files (needs `confirm=true`) |
+| Tool                   | Purpose                                                                                            |
+| ---------------------- | -------------------------------------------------------------------------------------------------- |
+| `list_modules`         | Supported modules and their tags                                                                   |
+| `get_module_spec`      | Variables, types, required flags, validation messages, outputs (parsed from the module at the tag) |
+| `get_example`          | Module `examples/`                                                                                 |
+| `validate_config_tool` | Validate a request (types, required inputs, group/SA-only IAM, cross-variable rules)               |
+| `preview_repo`         | Dry run: returns repo name and generated files                                                     |
+| `create_repo`          | Creates `tf-<team>-<module>-<env>` and pushes files (needs `confirm=true`)                         |
 
 Request shape: `{team, env, project_id, region?, state_bucket?, state_prefix?, resources: {"dataset": [{dataset_id, location?, access?, ...}]}}`.
 
@@ -31,7 +31,7 @@ MCP client config:
   "env": { "GITHUB_TOKEN": "<token with repo scope>" } } } }
 ```
 
-See [HOWTO.md](./HOWTO.md) for step-by-step setup and usage.
+See [HOWTO.md](./HOWTO.md) for step-by-step setup and usage, or [MCP_BASICS.md](../MCP_BASICS.md) if you are new to MCP.
 
 ## Notes
 
