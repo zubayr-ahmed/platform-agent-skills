@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.3.1
+
+- Document Gemini CLI setup and token-scope safeguards for the Terraform module scaffolder.
+
 ## v1.3.0
 
 - Run authenticated Terraform plans only after changes reach `main`; pull requests validate without cloud credentials.
