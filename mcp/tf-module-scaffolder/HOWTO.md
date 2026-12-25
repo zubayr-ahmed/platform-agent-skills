@@ -65,6 +65,22 @@ claude mcp add tf-module-scaffolder \
   -- /absolute/path/to/mcp/tf-module-scaffolder/.venv/bin/tf-module-scaffolder
 ```
 
+**Gemini CLI**
+
+```bash
+gemini mcp add --scope user \
+  -e GITHUB_TOKEN=<your-token> \
+  tf-module-scaffolder /absolute/path/to/mcp/tf-module-scaffolder/.venv/bin/tf-module-scaffolder
+```
+
+- `--scope user` makes the server available in every project (stored in `~/.gemini/settings.json`).
+  The default, `project`, stores it in `.gemini/settings.json` of the current directory.
+  The token ends up in that file in plain text, so do not use project scope in a repo you commit.
+- Do **not** pass `--trust`: it skips the confirmation prompt for tool calls, including `create_repo`.
+- Verify with `gemini mcp list` (the server should show as connected), or run `/mcp` inside a Gemini session.
+- Equivalent manual entry in `settings.json` (same shape as the JSON example below):
+  `{ "mcpServers": { "tf-module-scaffolder": { "command": "...", "env": { "GITHUB_TOKEN": "<your-token>" } } } }`
+
 **Any client that uses a JSON config** (add to its MCP servers file):
 
 ```json
