@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.1.1
+
+- Release notes now include descriptions from pull requests merged since the previous release.
+
 ## v1.1.0
 
 - Added a changelog skill for generating release notes from recent commits.
