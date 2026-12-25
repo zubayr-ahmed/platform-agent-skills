@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.3.2
+
+- Expand MCP onboarding with setup guidance for Gemini CLI, Antigravity, and Cursor, plus a new MCP basics guide.
+
 ## v1.3.1
 
 - Document Gemini CLI setup and token-scope safeguards for the Terraform module scaffolder.
