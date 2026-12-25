@@ -36,6 +36,7 @@ See [HOWTO.md](./HOWTO.md) for step-by-step setup and usage.
 ## Notes
 
 - Module source is always `git::<repo>//modules/<sub>?ref=<tag>`; the spec is read from the same tag, so it cannot drift.
+- Generated pull requests run Terraform validation without cloud credentials. The authenticated plan runs only after code is pushed to `main`.
 - Specs are cached under `$TFSCAFFOLD_CACHE` (default: system temp). `TFSCAFFOLD_LOCAL_<MODULE>=<path>` uses a local checkout (tests/offline).
 - Rules in `validate.py` mirror the module's validations; `terraform validate` in the generated CI stays authoritative.
 - Add modules by extending `MODULES` in `catalog.py` and, if needed, `RULES` in `validate.py`.
