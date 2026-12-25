@@ -1,0 +1,73 @@
+{
+  "skill_name": "terraform-module-creator",
+  "version": "1.0.0",
+  "description": "Evaluation suite for terraform-module-creator covering combined multi-submodule GCP repositories, variable/cross-variable validations, and group/service-account-only IAM translation.",
+  "trigger_evals": [
+    {
+      "id": "tf-trig-pos-01",
+      "prompt": "Create a Terraform module for BigQuery with dataset and table submodules.",
+      "should_trigger": true
+    },
+    {
+      "id": "tf-trig-pos-02",
+      "prompt": "Scaffold a reusable tf module for Cloud Storage buckets with IAM support.",
+      "should_trigger": true
+    },
+    {
+      "id": "tf-trig-pos-03",
+      "prompt": "Turn this GCP Pub/Sub HCL snippet into a standard Terraform module repository.",
+      "should_trigger": true
+    },
+    {
+      "id": "tf-trig-neg-01",
+      "prompt": "Run terraform apply on our staging workspace.",
+      "should_trigger": false,
+      "reason": "Applying Terraform to live infrastructure, not authoring a module."
+    },
+    {
+      "id": "tf-trig-neg-02",
+      "prompt": "Write a Pulumi TypeScript stack for BigQuery.",
+      "should_trigger": false,
+      "reason": "Non-Terraform IaC tool."
+    }
+  ],
+  "functional_evals": [
+    {
+      "id": "tf-func-bigquery-combined",
+      "prompt": "Create a combined GCP BigQuery Terraform module with dataset and table submodules, including IAM access for ADMIN and READ roles.",
+      "expectations": [
+        "Follows the tf-module-template skeleton (.github/docs/.terraform-docs.yml, .github/workflows/check-terraform.yml, .github/workflows/documentation.yml, examples/, modules/, tests/, version.txt, CHANGELOG.md).",
+        "Creates modules/dataset/ and modules/table/, each with versions.tf, main.tf, variables.tf, validations.tf, iam.tf, output.tf, README.md, and .terraform-docs/{HEADER,DETAILS,FOOTER}.md.",
+        "Updates .github/workflows/documentation.yml working-dir to list both modules/dataset and modules/table.",
+        "Includes per-variable validation blocks in variables.tf and cross-variable/role-key validations in validations.tf.",
+        "Implements var.access as list(map(list(string))), translates ADMIN and READ via local.role_map (with custom_role_map override), and restricts principals to groups and service accounts only.",
+        "Uses non-authoritative *_iam_member resources (google_bigquery_dataset_iam_member and google_bigquery_table_iam_member) so other existing members for each role are preserved; never uses *_iam_policy or *_iam_binding."
+      ]
+    },
+    {
+      "id": "tf-func-iam-policy-rejection",
+      "prompt": "In the BigQuery dataset module, allow passing user:alice@example.com and allUsers inside the access variable.",
+      "expectations": [
+        "Enforces the policy that only Google Groups and Service Accounts are allowed in var.access.",
+        "Rejects user: and allUsers in variable validation rules and explains the policy constraint to the user."
+      ]
+    },
+    {
+      "id": "tf-func-custom-role-mapping",
+      "prompt": "Create a GCS bucket Terraform module where ADMIN maps to our custom role organizations/123456789/roles/customStorageAdmin.",
+      "expectations": [
+        "Creates iam.tf with google_storage_bucket_iam_member.",
+        "Translates logical key ADMIN to organizations/123456789/roles/customStorageAdmin via role_map / custom_role_map.",
+        "Validates custom role ID format in variables.tf."
+      ]
+    },
+    {
+      "id": "tf-func-no-iam-resource",
+      "prompt": "Create a Terraform submodule for a resource that does not have a GCP IAM resource (e.g., google_compute_firewall).",
+      "expectations": [
+        "Omits iam.tf and the access variable from that submodule.",
+        "Still includes versions.tf, main.tf, variables.tf, validations.tf, output.tf, and .terraform-docs/."
+      ]
+    }
+  ]
+}

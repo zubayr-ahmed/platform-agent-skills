@@ -1,0 +1,54 @@
+# IAM bindings for <RESOURCE_NAME>.
+# Include this file ONLY when the target GCP resource supports resource-level IAM.
+# Policy:
+#   - Only Google Groups (group:) and Service Accounts (serviceAccount:) are permitted.
+#   - Uses non-authoritative *_iam_member: grants a role to a new member while
+#     preserving all other existing members for that role on the resource.
+
+locals {
+  # Translate logical access tiers to predefined or custom GCP IAM roles.
+  default_role_map = {
+    ADMIN = "<DEFAULT_ADMIN_ROLE>"
+    WRITE = "<DEFAULT_WRITE_ROLE>"
+    READ  = "<DEFAULT_READ_ROLE>"
+  }
+
+  role_map = merge(
+    local.default_role_map,
+    { for k, v in var.custom_role_map : upper(k) => v }
+  )
+
+  access_bindings = distinct(flatten([
+    for entry in var.access : [
+      for role_key, members in entry : [
+        for raw_member in members : {
+          role_key = upper(role_key)
+          role     = local.role_map[upper(role_key)]
+          member = (
+            startswith(raw_member, "serviceAccount:") || startswith(raw_member, "group:")
+            ? raw_member
+            : (
+              endswith(lower(raw_member), ".gserviceaccount.com")
+              ? "serviceAccount:${raw_member}"
+              : "group:${raw_member}"
+            )
+          )
+        }
+      ]
+    ]
+  ]))
+
+  iam_member_map = {
+    for b in local.access_bindings :
+    "${b.role_key}|${b.member}" => b
+  }
+}
+
+resource "<GOOGLE_RESOURCE_IAM_MEMBER>" "access" {
+  for_each = local.iam_member_map
+
+  project = var.project_id
+  # <RESOURCE_IDENTIFIER_ATTR> = <RESOURCE_REF>
+  role   = each.value.role
+  member = each.value.member
+}
